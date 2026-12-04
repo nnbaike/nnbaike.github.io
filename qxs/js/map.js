@@ -228,8 +228,8 @@ const MAP_CONFIG = {
     jogSpeed: 260, // 手动前进 / 后退速度（像素/秒）
     maxJogCells: 3, // 连续点击前进 / 后退最多叠加的格数
     length: 210, // 整列火车长度（像素），用于交替道岔的锁闭距离
-    // 初始位置：格子 (5,5) 的 cw_ld 轨道，从左（W）驶入、向下（S）驶出，t 为格内进度
-    spawn: { x: 8, y: 1, fromSide: 'N', t: 1 },
+    // 初始位置：格子 (5,5) 的 cw_ld 轨道，从左（W）驶入、向下（S）驶出，t 为格内进度 “N”
+    spawn: { x: 3, y: 3, fromSide: 'S', t: 1 },
 	
     loco: { length: 34, width: 17 },
     wagons: [
