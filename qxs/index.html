@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>高铁模拟器</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="app">
+    <div class="panel">
+      <header class="topbar">
+        <div class="brand">
+          <span class="brand__dot"></span>
+          <h1>高铁模拟器</h1>
+        </div>
+        <p class="hint" id="hint">点击格子选择轨道，双击编辑文字与图片</p>
+        <div class="topbar__actions">
+		  
+          <button id="btn-pause" class="btn" type="button">暂停列车</button>
+          <button id="btn-start" class="btn btn--primary" type="button">启动列车</button>
+          <button id="btn-share" hidden="hidden" class="btn btn--sm" type="button">分享</button>
+          <button id="btn-save" hidden="hidden" class="btn btn--sm" type="button">保存地图</button>
+          <button id="btn-load" hidden="hidden" class="btn btn--sm" type="button">读取地图</button>
+        </div>
+      </header>
+
+      <div class="stage">
+        <canvas id="board"></canvas>
+      </div>
+
+      <div class="controls">
+        <div class="controls__row">
+          <button id="btn-reverse" class="btn" type="button">掉头</button>
+          <button id="btn-back" class="btn" type="button">后退</button>
+          <button id="btn-forward" class="btn" type="button">前进</button>
+          <button id="btn-reset" class="btn" type="button">重置列车</button>
+          <span class="controls__divider" aria-hidden="true"></span>
+          <button id="btn-slower" class="btn" type="button">减速</button>
+          <button id="btn-faster" class="btn" type="button">加速</button>
+          <button id="btn-resize" class="btn btn--sm" type="button">增减地图</button>
+          <button id="btn-export-map" class="btn btn--sm" type="button">输出地图</button>
+        </div>
+        <div class="controls__row">
+          <button id="btn-hide-track" class="btn btn--sm" type="button">隐藏轨道</button>
+          <button id="btn-zoom-out" class="btn btn--sm" type="button">缩小</button>
+          <button id="btn-zoom-in" class="btn btn--sm" type="button">放大</button>
+          <button id="btn-follow" class="btn btn--sm" type="button" aria-pressed="false">跟随</button>
+          <div class="speed" id="speed">
+            <span class="speed__label">速度</span>
+            <span class="speed__bars" id="speed-bars"><i></i><i></i><i></i><i></i><i></i></span>
+            <span class="speed__value" id="speed-value">3/5</span>
+          </div>
+          <span class="status" id="status">列车运行中</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 增减地图：设置格子地图的行数与列数 -->
+  <div class="map-size" id="map-size" hidden>
+    <div class="map-size__mask" data-close></div>
+    <div class="map-size__panel" role="dialog" aria-modal="true" aria-labelledby="map-size-title">
+      <h2 class="map-size__title" id="map-size-title">增减地图</h2>
+      <p class="map-size__desc">设置格子地图的行数和列数，缩小后超出范围的格子会被移除</p>
+      <div class="map-size__row">
+        <span class="map-size__label">行数</span>
+        <button class="map-size__step" type="button" data-target="rows" data-dir="-1" aria-label="减少行数">−</button>
+        <input class="map-size__input" id="map-size-rows" type="number" min="1" max="100" step="1" value="10">
+        <button class="map-size__step" type="button" data-target="rows" data-dir="1" aria-label="增加行数">+</button>
+      </div>
+      <div class="map-size__row">
+        <span class="map-size__label">列数</span>
+        <button class="map-size__step" type="button" data-target="cols" data-dir="-1" aria-label="减少列数">−</button>
+        <input class="map-size__input" id="map-size-cols" type="number" min="1" max="100" step="1" value="10">
+        <button class="map-size__step" type="button" data-target="cols" data-dir="1" aria-label="增加列数">+</button>
+      </div>
+      <div class="map-size__actions">
+        <button class="map-size__btn" id="map-size-cancel" type="button">取消</button>
+        <button class="map-size__btn map-size__btn--primary" id="map-size-apply" type="button">应用</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 爱奇艺轻互动 JSSDK：端内能力调用前置依赖 -->
+  <script src="js/bridge.js"></script>
+  <script src="js/map.js"></script>
+  <script src="js/track.js"></script>
+  <script src="js/render.js"></script>
+  <script src="js/sound.js"></script>
+  <script src="js/game.js"></script>
+</body>
+</html>
