@@ -1,4 +1,4 @@
-/* 古城路 PIXEL WALK — 界面 / GPS / 降级 */
+/* 古城路 PIXEL WALK — 界面 / 模拟漫游 */
 (function () {
   'use strict';
   var D = window.GUCHENG, PW = window.PixelWalk;
@@ -6,11 +6,6 @@
   var state = {
     tab: 'near',
     sheetOpen: false,
-    gps: 'idle',
-    gpsMsg: '',
-    acc: null,
-    watchId: null,
-    fallbackTimer: 0,
     modalShop: null,
     lastNearBuild: 0
   };
@@ -51,10 +46,7 @@
     clock();
     setInterval(clock, 15000);
     renderSheet();
-    startGeo();
-    if (!window.isSecureContext) {
-      setFallback('insecure');
-    }
+    startSim();
   }
 
   function clock() {
