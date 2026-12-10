@@ -74,7 +74,7 @@
     P.mini = document.getElementById('minimap'); P.mctx = P.mini.getContext('2d');
     P.seed = 20261210; build(); resize();
     addEventListener('resize', resize); addEventListener('orientationchange', function () { setTimeout(resize, 250); });
-    bind(); P.setStreet(1000, false); P.last = performance.now(); loop(P.last);
+    bind(); P.setStreet(D.meta.start.chainage, false); P.last = performance.now(); loop(P.last);
   };
 
   function resize() {

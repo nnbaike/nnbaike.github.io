@@ -9,6 +9,7 @@
     modalShop: null,
     lastNearBuild: 0
   };
+  var START = D.meta.start;
 
   function esc(s) {
     return String(s == null ? '' : s).replace(/[&<>"]/g, function (m) {
@@ -65,32 +66,32 @@
       t.addEventListener('click', function () { switchTab(t.dataset.tab); });
     });
     $('btnLocate').addEventListener('click', function () {
-      if (state.gps === 'ok') { PW.recenter(); toast('已回到 GPS 位置'); }
-      else { startGeo(); }
+      PW.recenter();
+      toast('已回到起始位置');
     });
     $('btnZoomIn').addEventListener('click', function () { PW.zoomBy(1.25); });
     $('btnZoomOut').addEventListener('click', function () { PW.zoomBy(0.8); });
     $('btnOverview').addEventListener('click', function () {
       if (PW.isOverview()) {
-        PW.setStreet(PW.getState().chainage != null ? PW.getState().chainage : 1000, true);
+        PW.setStreet(PW.getState().chainage != null ? PW.getState().chainage : START.chainage, true);
         $('streetTag').textContent = '街景 · 约 300 m';
       } else {
         PW.setOverview();
         $('streetTag').textContent = '全览 · 约 1.9 km';
       }
     });
-    $('gpsChip').addEventListener('click', function () {
-      if (state.gps !== 'ok') startGeo();
-      else toast('GPS 正常 · 精度 ±' + Math.round(state.acc || 0) + ' m');
+    var gpsChip = $('gpsChip');
+    if (gpsChip) gpsChip.addEventListener('click', function () {
+      var s = PW.getState();
+      toast('模拟位置 · 距起点 ' + Math.round(s.chainage != null ? s.chainage : 0) + ' m');
     });
     $('btnSim').addEventListener('click', toggleSimWalk);
     $('simSlider').addEventListener('input', function (e) {
       var c = +e.target.value;
       PW.setSim(c, false);
       $('simPos').textContent = c + 'm';
-      PW.stopSim();
       $('btnSim').textContent = '开始漫游';
-      updateGPSUI('sim');
+      updateSimUI();
       renderSheet();
     });
     $('mClose').addEventListener('click', closeModal);
@@ -129,7 +130,7 @@
   /* ---------- 列表 ---------- */
   function currentChain() {
     var s = PW.getState();
-    return s.chainage != null ? s.chainage : 1000;
+    return s.chainage != null ? s.chainage : START.chainage;
   }
   function nearShops() {
     var c = currentChain();
@@ -235,7 +236,7 @@
     srcs.sort(function (a, b) { return a.label.localeCompare(b.label, 'zh'); });
 
     var html = '<div class="ledger-lead">本页只录入公开网页可检索到的信息，抓取时间 ' + esc(D.meta.snapshotTime) +
-      '。未检索到的门牌、商户、菜单价不补造，统一显示“未获取/待补充”。地图为示意底图，GPS 按最近路段投影。</div>';
+      '。未检索到的门牌、商户、菜单价不补造，统一显示“未获取/待补充”。地图为示意底图，位置为模拟漫游，不代表真实 GPS 定位。</div>';
     html += '<div class="stat-grid">' +
       stat(D.shops.length, '商铺条目') + stat(doorCount, '门牌/单位') +
       stat(priced, '有人均价') + stat(products, '菜品/产品行') +
@@ -248,10 +249,10 @@
 
     html += '<div class="ledger-h">运行与预览（手机访问）</div>' +
       '<div class="runbox">1. 在电脑本项目目录运行：<br><code>python serve.py</code><br>' +
-      '2. 终端会打印 <code>https://&lt;局域网IP&gt;:8443</code>，手机连同一 Wi-Fi 后打开。<br>' +
-      '3. 首次会提示证书不受信任：Android Chrome 选“高级 → 继续前往”；iOS Safari 选“显示详细信息 → 访问此网站”。<br>' +
-      '4. 浏览器定位要求 HTTPS 或 localhost；若用 <code>http://</code> 打开，定位会被禁用，页面自动进入模拟漫游。<br>' +
-      '5. 本页不联网请求地图服务；除首次加载页面外可离线显示。GPS 坐标只在本机浏览器内计算。</div>';
+      '2. 终端会打印 <code>http://&lt;局域网IP&gt;:8443</code>，手机连同一 Wi-Fi 后打开。<br>' +
+      '3. 若需要 HTTPS，运行 <code>python serve.py --https</code>，首次需信任自签名证书。<br>' +
+      '4. 本页不请求浏览器定位权限（无 GPS 功能），默认从古城路24号开始模拟漫游；位置仅作演示。<br>' +
+      '5. 本页不联网请求地图服务；除首次加载页面外可离线显示。</div>';
 
     html += '<div class="ledger-h">道路事实来源</div>';
     D.meta.roadFacts.forEach(function (f) {
@@ -342,123 +343,37 @@
     else PW.selected = null;
   }
 
-  /* ---------- GPS ---------- */
-  function setStatus(kind, text, dotClass) {
-    state.gps = kind;
-    $('gpsText').textContent = text;
-    $('gpsDot').className = 'dot ' + (dotClass || '');
-  }
-  function updateGPSUI(kind, acc) {
-    if (kind === 'ok') {
-      setStatus('ok', 'GPS 已定位', 'ok');
-      $('accChip').textContent = acc != null ? '±' + Math.round(acc) + ' m' : '±-- m';
-    } else if (kind === 'locating') {
-      setStatus('locating', '定位中…', 'warn');
-      $('accChip').textContent = '±-- m';
-    } else if (kind === 'sim') {
-      setStatus('sim', '模拟漫游 · 非 GPS', 'sim');
-      $('accChip').textContent = '模拟';
-    }
+  /* ---------- 模拟漫游 ---------- */
+  function startSim() {
+    var c = START.chainage;
+    PW.setSim(c, true);
+    $('simSlider').value = c;
+    $('simPos').textContent = Math.round(c) + 'm';
+    $('btnSim').textContent = '暂停漫游';
+    updateSimUI();
   }
 
-  function startGeo() {
-    if (!navigator.geolocation) { setFallback('unsupported'); return; }
-    if (!window.isSecureContext) { setFallback('insecure'); return; }
-    updateGPSUI('locating');
-    hideBanner();
-    if (state.watchId != null) {
-      try { navigator.geolocation.clearWatch(state.watchId); } catch (e) {}
-      state.watchId = null;
-    }
-    state.fallbackTimer = setTimeout(function () {
-      if (state.gps === 'locating') setFallback('timeout');
-    }, 14000);
-
-    try {
-      state.watchId = navigator.geolocation.watchPosition(onPos, onErr, {
-        enableHighAccuracy: true, timeout: 12000, maximumAge: 2000
-      });
-    } catch (e) {
-      setFallback('unsupported');
-    }
+  function updateSimUI() {
+    var s = PW.getState();
+    var c = s.chainage != null ? s.chainage : START.chainage;
+    $('accChip').textContent = '距起点 ' + Math.round(c) + ' m';
   }
 
-  function onPos(pos) {
-    clearTimeout(state.fallbackTimer);
-    var c = pos.coords;
-    state.acc = c.accuracy;
-    state.gps = 'ok';
-    PW.sim = null;
-    PW.setUser(c.latitude, c.longitude, c.accuracy);
-    updateGPSUI('ok', c.accuracy);
-    hideBanner();
-    if (state.tab === 'near' && state.sheetOpen) {
-      var now = performance.now();
-      if (now - state.lastNearBuild > 2200) { state.lastNearBuild = now; renderSheet(); }
-    }
-    if (state.acc > 80) $('accChip').textContent = '±' + Math.round(c.accuracy) + ' m 弱';
-  }
-
-  function onErr(err) {
-    clearTimeout(state.fallbackTimer);
-    if (err.code === 1) setFallback('denied');
-    else if (err.code === 2) setFallback('unavailable');
-    else setFallback('timeout');
-  }
-
-  function setFallback(reason) {
-    state.gps = reason;
-    var accChip = $('accChip');
-    var texts = {
-      insecure: 'HTTP 禁用定位',
-      denied: '权限被拒 · 模拟',
-      unavailable: '定位不可用 · 模拟',
-      timeout: '定位超时 · 模拟',
-      unsupported: '不支持定位 · 模拟'
-    };
-    setStatus(reason, texts[reason] || '定位不可用 · 模拟', 'sim');
-    accChip.textContent = '模拟';
-    var msg = {
-      insecure: '当前页面不是 HTTPS/localhost，浏览器禁止 geolocation。请用 serve.py 打印的 https 地址打开；现在已降级为模拟漫游。',
-      denied: '定位权限被拒绝。可在浏览器站点设置中重新允许，点定位按钮重试；现在已降级为模拟漫游。',
-      unavailable: '系统定位服务不可用或信号弱。可重试，或拖动滑杆模拟位置。',
-      timeout: '定位超时。可点定位按钮重试，或拖动滑杆模拟位置。',
-      unsupported: '此浏览器不支持 geolocation。已降级为模拟漫游。'
-    }[reason] || '定位不可用，已降级为模拟漫游。';
-    showBanner(msg);
-    if (!PW.sim) {
-      var start = PW.getState().chainage != null ? PW.getState().chainage : 700;
-      PW.setSim(start, true);
-      $('simSlider').value = start;
-      $('simPos').textContent = Math.round(start) + 'm';
-      $('btnSim').textContent = '暂停漫游';
-    }
-    updateGPSUI('sim');
-  }
-
-  function showBanner(text) {
-    $('fallbackText').textContent = text;
-    $('fallbackBanner').classList.remove('hidden');
-    document.documentElement.style.setProperty('--banner-off', '1');
-  }
-  function hideBanner() {
-    $('fallbackBanner').classList.add('hidden');
-  }
   function toggleSimWalk() {
     if (!PW.sim) {
-      PW.setSim(parseFloat($('simSlider').value) || 700, true);
-      $('btnSim').textContent = '暂停漫游';
-      updateGPSUI('sim');
-      return;
+      PW.setSim(parseFloat($('simSlider').value) || START.chainage, true);
+    } else {
+      PW.sim.walk = !PW.sim.walk;
     }
-    PW.sim.walk = !PW.sim.walk;
     $('btnSim').textContent = PW.sim.walk ? '暂停漫游' : '开始漫游';
+    updateSimUI();
   }
 
   function onMove(s) {
     if (PW.sim && s.chainage != null) {
       $('simSlider').value = Math.round(s.chainage);
       $('simPos').textContent = Math.round(s.chainage) + 'm';
+      updateSimUI();
     }
     if (state.sheetOpen && state.tab === 'near') {
       var now = performance.now();

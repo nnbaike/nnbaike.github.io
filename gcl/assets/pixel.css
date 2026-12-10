@@ -232,7 +232,7 @@ button { font-family: inherit; }
   padding: 4px 7px;
 }
 
-/* ---------- fallback banner ---------- */
+/* ---------- 模拟漫游控制条 ---------- */
 .banner {
   position: fixed;
   left: 8px;
