@@ -26,13 +26,13 @@
       </div>
       <div class="hud-status">
        <!-- <span class="chip" id="gpsChip"><i class="dot" id="gpsDot"></i><span id="gpsText">GPS 待定位</span></span>-->
-        <span class="chip ghost" id="accChip">±-- m</span>
+        <span class="chip ghost" id="accChip">距起点 1456 m</span>
         <span class="chip ghost">上北下南</span>
       </div>
     </header>
 
     <div class="map-controls">
-      <button class="pbtn ctrl" id="btnLocate" aria-label="回到我的位置">◎</button>
+      <button class="pbtn ctrl" id="btnLocate" aria-label="回到起始位置">◎</button>
       <button class="pbtn ctrl" id="btnZoomIn" aria-label="放大">＋</button>
       <button class="pbtn ctrl" id="btnZoomOut" aria-label="缩小">－</button>
       <button class="pbtn ctrl text" id="btnOverview" aria-label="全览">全<br>览</button>
@@ -41,12 +41,12 @@
     <canvas id="minimap" aria-label="古城路全览小地图"></canvas>
     <div id="streetTag" class="street-tag">街景 · 约 300 m</div>
 
-    <div id="fallbackBanner" class="banner hidden">
-      <div class="banner-text" id="fallbackText">定位不可用：已切换为模拟漫游。</div>
+    <div id="simBanner" class="banner">
+      <div class="banner-text" id="simHint">模拟漫游 · 起点：古城路24号 · 拖动滑杆选择位置</div>
       <div class="banner-row">
-        <button class="pbtn small" id="btnSim">模拟漫游</button>
-        <input id="simSlider" type="range" min="0" max="1890" step="1" value="700" aria-label="模拟位置">
-        <span class="mono" id="simPos">700m</span>
+        <button class="pbtn small" id="btnSim">暂停漫游</button>
+        <input id="simSlider" type="range" min="0" max="1890" step="1" value="1456" aria-label="模拟位置">
+        <span class="mono" id="simPos">1456m</span>
       </div>
     </div>
 
