@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+  <meta name="theme-color" content="#070b18">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <title>古城路 PIXEL WALK｜南宁 citywalk 像素地图</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' fill='%23070b18'/%3E%3Crect x='3' y='1' width='10' height='14' fill='%232a3050'/%3E%3Crect x='7' y='2' width='2' height='12' fill='%23ffd23f'/%3E%3Crect x='3' y='3' width='2' height='3' fill='%235ee7ff'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="assets/pixel.css">
+</head>
+<body>
+  <div id="app">
+    <canvas id="map" aria-label="古城路像素地图"></canvas>
+    <div class="fx scanlines"></div>
+    <div class="fx vignette"></div>
+
+    <header class="hud">
+      <div class="hud-top">
+        <div class="brand">
+          <span class="brand-cn">古城路</span>
+          <span class="brand-en">PIXEL&nbsp;WALK</span>
+        </div>
+        <div class="clock" id="clock">--:--</div>
+      </div>
+      <div class="hud-status">
+        <span class="chip" id="gpsChip"><i class="dot" id="gpsDot"></i><span id="gpsText">GPS 待定位</span></span>
+        <span class="chip ghost" id="accChip">±-- m</span>
+        <span class="chip ghost">上北下南</span>
+      </div>
+    </header>
+
+    <div class="map-controls">
+      <button class="pbtn ctrl" id="btnLocate" aria-label="回到我的位置">◎</button>
+      <button class="pbtn ctrl" id="btnZoomIn" aria-label="放大">＋</button>
+      <button class="pbtn ctrl" id="btnZoomOut" aria-label="缩小">－</button>
+      <button class="pbtn ctrl text" id="btnOverview" aria-label="全览">全<br>览</button>
+    </div>
+
+    <canvas id="minimap" aria-label="古城路全览小地图"></canvas>
+    <div id="streetTag" class="street-tag">街景 · 约 300 m</div>
+
+    <div id="fallbackBanner" class="banner hidden">
+      <div class="banner-text" id="fallbackText">定位不可用：已切换为模拟漫游。</div>
+      <div class="banner-row">
+        <button class="pbtn small" id="btnSim">模拟漫游</button>
+        <input id="simSlider" type="range" min="0" max="1890" step="1" value="700" aria-label="模拟位置">
+        <span class="mono" id="simPos">700m</span>
+      </div>
+    </div>
+
+    <section id="sheet" class="sheet collapsed">
+      <button class="sheet-handle" id="sheetHandle" aria-label="展开或收起列表"><span></span></button>
+      <div class="sheet-head">
+        <div class="sheet-titles">
+          <div class="sheet-title" id="sheetTitle">附近</div>
+          <div class="sheet-sub" id="sheetSub">数据快照 2026-12-10 · 仅收录公开可核验信息</div>
+        </div>
+        <div class="tabs" role="tablist">
+          <button class="tab active" data-tab="near" role="tab">附近</button>
+          <button class="tab" data-tab="all" role="tab">全部</button>
+          <button class="tab" data-tab="data" role="tab">台账</button>
+        </div>
+      </div>
+      <div class="sheet-body" id="sheetBody"></div>
+    </section>
+
+    <div id="toast" class="toast"></div>
+  </div>
+
+  <div id="modal" class="modal hidden" role="dialog" aria-modal="true">
+    <div class="modal-backdrop" id="mBackdrop"></div>
+    <div class="modal-card">
+      <div class="modal-top">
+        <span class="badge" id="mCat">商铺</span>
+        <button class="pbtn close" id="mClose" aria-label="关闭">×</button>
+      </div>
+      <h2 id="mName">—</h2>
+      <div class="m-addr" id="mAddr"></div>
+      <div class="m-facts" id="mFacts"></div>
+      <div class="m-section">
+        <div class="m-label">产品 / 价格表 <span class="m-label-sub">缺失项不补造</span></div>
+        <div id="mProducts"></div>
+      </div>
+      <div class="m-section">
+        <div class="m-label">来源与抓取时间</div>
+        <div id="mSources"></div>
+      </div>
+      <div class="modal-actions">
+        <button class="pbtn wide" id="mShow">在地图上定位</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="assets/data.js"></script>
+  <script src="assets/map.js"></script>
+  <script src="assets/app.js"></script>
+</body>
+</html>
